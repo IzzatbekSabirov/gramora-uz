@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101522">
+
+  <title>GRAMORA — Mafia</title>
+
+  <style>
+    :root {
+      --background: #101522;
+      --surface: #1d2638;
+      --surface-light: #29364d;
+      --surface-hover: #344760;
+      --primary: #e84141;
+      --primary-hover: #ff5656;
+      --secondary: #39465d;
+      --text: #ffffff;
+      --muted: #b7c1d6;
+      --accent: #ffd166;
+      --success: #4ade80;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      padding: 20px;
+      display: grid;
+      place-items: center;
+      background:
+        radial-gradient(circle at top, #263451 0, transparent 350px),
+        var(--background);
+      color: var(--text);
+      font-family: Arial, sans-serif;
+    }
+
+    .game {
+      width: min(100%, 430px);
+      padding: 28px 20px 20px;
+      background: rgba(29, 38, 56, 0.96);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+      text-align: center;
+    }
+
+    h1 {
+      margin: 0;
+      color: var(--primary-hover);
+      font-size: 1.8rem;
+    }
+
+    .subtitle {
+      margin: 8px 0 22px;
+      color: var(--muted);
+    }
+
+    .info {
+      margin: 20px 0;
+      padding: 18px;
+      background: var(--surface-light);
+      border-radius: 16px;
+      text-align: left;
+    }
+
+    .info h2 {
+      margin: 0 0 12px;
+      text-align: center;
+      font-size: 1.1rem;
+    }
+
+    .info-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .info-list li {
+      padding: 7px 0;
+    }
+
+    .info-list li + li {
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .buttons {
+      display: grid;
+      gap: 12px;
+    }
+
+    button {
+      min-height: 54px;
+      width: 100%;
+      padding: 14px 18px;
+      border: 0;
+      border-radius: 12px;
+      background: var(--primary);
+      color: white;
+      font: inherit;
+      font-size: 17px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 150ms ease;
+    }
+
+    button:hover {
+      background: var(--primary-hover);
+      transform: translateY(-2px);
+    }
+
+    button:active {
+      transform: translateY(0);
+    }
+
+    button:focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 3px;
+    }
+
+    button:disabled {
+      cursor: wait;
+      opacity: 0.65;
+      transform: none;
+    }
+
+    .back {
+      background: var(--secondary);
+    }
+
+    .back:hover {
+      background: var(--surface-hover);
+    }
+
+    #status {
+      min-height: 24px;
+      margin: 18px 0 0;
+      color: var(--accent);
+      font-weight: bold;
+    }
+
+    #status.success {
+      color: var(--success);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      button {
+        transition: none;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="game" aria-labelledby="game-title">
+    <h1 id="game-title">🎭 GRAMORA MAFIA</h1>
+    <p class="subtitle">Kim do‘st, kim dushman?</p>
+
+    <section class="info" aria-label="O'yin haqida">
+      <h2>O‘yin kutish xonasi</h2>
+
+      <ul class="info-list">
+        <li>👥 O‘yinchilar: <strong id="players">0 / 10</strong></li>
+        <li>🔹 Boshlash uchun kamida 6 kishi kerak</li>
+        <li>🎲 Rollar avtomatik tarqatiladi</li>
+        <li>🎙️ Faqat ovozli suhbat</li>
+      </ul>
+    </section>
+
+    <div class="buttons">
+      <button id="join-button" type="button">
+        🎮 Tasodifiy o‘yinga qo‘shilish
+      </button>
+
+      <button class="back" type="button" onclick="history.back()">
+        ⬅️ Orqaga qaytish
+      </button>
+    </div>
+
+    <p id="status" role="status" aria-live="polite">
+      O‘yinchilar kutilmoqda...
+    </p>
+  </main>
+
+  <script>
+    const joinButton = document.getElementById("join-button");
+    const statusText = document.getElementById("status");
+
+    joinButton.addEventListener("click", () => {
+      joinButton.disabled = true;
+      statusText.textContent = "Server bilan ulanyapti...";
+      statusText.classList.remove("success");
+
+      // Mulțimedia serverini ulashdan oldin ko‘rinish uchun demo holati
+      window.setTimeout(() => {
+        statusText.textContent =
+          "Ulanish tizimi hali sozlanmoqda...";
+        joinButton.disabled = false;
+      }, 1000);
+    });
+  </script>
+</body>
+</html>
