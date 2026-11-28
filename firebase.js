@@ -18,11 +18,11 @@ const firebaseConfig = {
   "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js"
 );
 
+const app = initializeApp(firebaseConfig);
+ window.db = getFirestore(app);
 window.auth = getAuth(app);
-window.signInAnonymously = signInAnonymously;
-
-  const app = initializeApp(firebaseConfig);
-  window.db = getFirestore(app);
+  window.signInAnonymously = signInAnonymously;
+ 
 
   console.log("Gramora Uz Firebase ulandi!");
   window.dispatchEvent(new Event("firebase-ready"));
