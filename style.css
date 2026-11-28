@@ -1,1 +1,15 @@
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#80b96a,#245332 65%,#102b18);color:#fff;font-family:system-ui,sans-serif}.app{max-width:520px;min-height:100vh;margin:auto;padding:20px 16px;background:#102b1833}header{display:flex;align-items:center;gap:12px}.avatar{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(#ffe28a,#a66a22);border:3px solid #f4c45c;color:#60350e;font-size:25px;font-weight:900}small{display:block;color:#ffe6ae}.coins{margin-left:auto;font-size:24px;font-weight:900}.online{margin:28px auto;width:max-content;padding:8px 18px;border-radius:30px;background:#315d37;font-weight:bold;color:#d9f4b6}h1{text-align:center;font-family:Georgia,serif;color:#ffe3a0;margin:28px 0}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:30px 0}.grid button,nav button,#back{border:2px solid #a7bd70;border-radius:14px;background:linear-gradient(#a96a37,#70401e);color:white;padding:18px 8px;font-size:28px;font-weight:800}.grid small{font-size:12px;margin-top:8px}nav{display:grid;grid-template-columns:1fr 1fr;gap:10px}nav button{font-size:15px;padding:14px}.app p{text-align:center;color:#e3efcf}#sub{margin-top:25px;padding:20px;border-radius:18px;background:#173b28;border:2px solid #a8b96a}#back{font-size:14px;padding:10px}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at top,#80b96a,#245332 65%,#102b18);
+     color:#fff;font-family:system-ui,sans-serif}.
+app{max-width:520px;min-height:100vh;margin:auto;padding:20px 16px;background:#102b1833}
+header{display:flex;align-items:center;gap:12px}.
+avatar{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(#ffe28a,#a66a22);border:3px solid #f4c45c;color:#60350e;font-size:25px;font-weight:900}
+small{display:block;color:#ffe6ae}.
+coins{margin-left:auto;font-size:24px;font-weight:900}.
+online{margin:28px auto;width:max-content;padding:8px 18px;border-radius:30px;background:#315d37;font-weight:bold;color:#d9f4b6}h1{text-align:center;font-family:Georgia,serif;color:#ffe3a0;margin:28px 0}.
+grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:30px 0}.
+grid button,nav button,#back{border:2px solid #a7bd70;border-radius:14px;background:linear-gradient(#a96a37,#70401e);color:white;padding:18px 8px;font-size:28px;font-weight:800}.
+grid small{font-size:12px;margin-top:8px}
+nav{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+nav button{font-size:15px;padding:14px}.
+app p{text-align:center;color:#e3efcf}#sub{margin-top:25px;padding:20px;border-radius:18px;background:#173b28;border:2px solid #a8b96a}#back{font-size:14px;padding:10px}
