@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Klassik Ilon (Snake) O‘yini</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 15px;
+            color: #f8fafc;
+            touch-action: none;
+        }
+        .game-card {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 22px;
+            padding: 20px;
+            width: 100%;
+            max-width: 440px;
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45);
+            text-align: center;
+        }
+        .title-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+        h1 {
+            font-size: 1.35rem;
+            text-align: left;
+        }
+        .sound-btn {
+            background: #0f172a;
+            border: 1px solid #334155;
+            color: #f8fafc;
+            border-radius: 12px;
+            padding: 7px 11px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+        .sound-btn:hover {
+            background: #334155;
+        }
+        .hud {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 14px;
+            font-weight: 700;
+            font-size: 0.95rem;
+        }
+        .stat-box {
+            background: #0f172a;
+            border: 1px solid #334155;
+            padding: 8px 14px;
+            border-radius: 12px;
+            flex: 1;
+        }
+        .stat-box span {
+            color: #38bdf8;
+        }
+        .canvas-wrap {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            border-radius: 16px;
+            overflow: hidden;
+            border: 2px solid #475569;
+            background: #090d16;
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+        .overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(9, 13, 22, 0.82);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            text-align: center;
+            gap: 12px;
+        }
+        .overlay.hidden {
+            display: none;
+        }
+        .overlay h2 {
+            font-size: 1.5rem;
+            color: #f8fafc;
+        }
+        .overlay p {
+            font-size: 0.92rem;
+            color: #cbd5e1;
+            max-width: 280px;
+            line-height: 1.4;
+        }
+        .btn {
+            padding: 11px 20px;
+            border: none;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            cursor: pointer;
+            color: #fff;
+            background: #10b981;
+            transition: transform 0.1s, filter 0.15s;
+        }
+        .btn:hover {
+            filter: brightness(1.08);
+        }
+        .btn:active {
+            transform: scale(0.97);
+        }
+        .bottom-controls {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            margin-top: 14px;
+        }
+        .btn-secondary {
+            background: #334155;
+            flex: 1;
+        }
+        .hint {
+            margin-top: 12px;
+            font-size: 0.8rem;
+            color: #94a3b8;
+        }
+    </style>
+</head>
+<body>
+
+<div class="game-card">
+    <div class="title-row">
+        <h1>🐍 Klassik Ilon (Snake)</h1>
+        <button type="button" class="sound-btn" id="sound-btn" title="Ovozni yoqish/o‘chirish">🔊</button>
+    </div>
+
+    <div class="hud">
+        <div class="stat-box">Ball: <span id="score">0</span></div>
+        <div class="stat-box">Rekord: <span id="high-score">0</span></div>
+    </div>
+
+    <div class="canvas-wrap">
+        <canvas id="gameCanvas" width="400" height="400"></canvas>
+
+        <div class="overlay" id="overlay">
+            <h2 id="overlay-title">Tayyormisiz?</h2>
+            <p id="overlay-text">Mevalarni yig‘ing, tilla bonus meva (+3) ni ulgurib oling va devorga tegmang!</p>
+            <button type="button" class="btn" id="start-btn">Boshlash</button>
+        </div>
+    </div>
+
+    <div class="bottom-controls">
+        <button type="button" class="btn btn-secondary" id="pause-btn">⏸️ Pauza</button>
+        <button type="button" class="btn btn-secondary" id="restart-btn">🔄 Qayta</button>
+    </div>
+
+    <div class="hint">Boshqaruv: ↑ ↓ ← → yoki W A S D • Pauza: Space / P • Telefonda suring</div>
+</div>
+
+<script>
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d");
+
+    const scoreEl = document.getElementById("score");
+    const highScoreEl = document.getElementById("high-score");
+    const soundBtn = document.getElementById("sound-btn");
+    const overlayEl = document.getElementById("overlay");
+    const overlayTitleEl = document.getElementById("overlay-title");
+    const overlayTextEl = document.getElementById("overlay-text");
+    const startBtn = document.getElementById("start-btn");
+    const pauseBtn = document.getElementById("pause-btn");
+    const restartBtn = document.getElementById("restart-btn");
+
+    const TILE_SIZE = 20;
+    const GRID_COUNT = canvas.width / TILE_SIZE;
+    const STORAGE_KEY = "snakeHighScore_v1";
+    const SOUND_STORAGE_KEY = "snakeSoundEnabled_v1";
+    const BONUS_DURATION_MS = 6500;
+    const BONUS_POINTS = 3;
+    const BONUS_SPAWN_EVERY = 5;
+
+    // --- TOVUSH TIZIMI ---
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    function ensureAudioContext() {
+        try {
+            if (!audioCtx) {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (!AudioContextClass) return null;
+                audioCtx = new AudioContextClass();
+            }
+            if (audioCtx.state === "suspended") {
+                audioCtx.resume();
+            }
+            return audioCtx;
+        } catch (e) {
+            return null;
+        }
+    }
+
+    function playTone(freq, type, duration, delay = 0, volume = 0.14) {
+        if (!soundEnabled) return;
+        const ctxAudio = ensureAudioContext();
+        if (!ctxAudio) return;
+
+        try {
+            const now = ctxAudio.currentTime + delay;
+            const osc = ctxAudio.createOscillator();
+            const gain = ctxAudio.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, now);
+
+            gain.gain.setValueAtTime(volume, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+            osc.connect(gain);
+            gain.connect(ctxAudio.destination);
+
+            osc.start(now);
+            osc.stop(now + duration);
+        } catch (e) {}
+    }
+
+    function playSoundEffect(name) {
+        if (!soundEnabled) return;
+        if (name === "eat") {
+            playTone(587.33, "sine", 0.08, 0, 0.13);
+            playTone(880, "sine", 0.11, 0.06, 0.13);
+        } else if (name === "bonus") {
+            playTone(523.25, "triangle", 0.1, 0, 0.16);
+            playTone(659.25, "triangle", 0.1, 0.08, 0.16);
+            playTone(783.99, "triangle", 0.12, 0.16, 0.16);
+            playTone(1046.5, "triangle", 0.22, 0.24, 0.16);
+        } else if (name === "gameover") {
+            playTone(330, "sawtooth", 0.16, 0, 0.14);
+            playTone(246.94, "sawtooth", 0.18, 0.14, 0.14);
+            playTone(174.61, "sawtooth", 0.3, 0.28, 0.14);
+        }
+    }
+
+    function loadSoundPref() {
+        try {
+            const saved = localStorage.getItem(SOUND_STORAGE_KEY);
+            if (saved === "false") soundEnabled = false;
+        } catch (e) {}
+        soundBtn.innerText = soundEnabled ? "🔊" : "🔇";
+    }
+
+    function saveSoundPref() {
+        try {
+            localStorage.setItem(SOUND_STORAGE_KEY, String(soundEnabled));
+        } catch (e) {}
+    }
+
+    soundBtn.onclick = () => {
+        soundEnabled = !soundEnabled;
+        soundBtn.innerText = soundEnabled ? "🔊" : "🔇";
+        saveSoundPref();
+        if (soundEnabled) {
+            ensureAudioContext();
+            playTone(660, "sine", 0.08, 0, 0.12);
+        }
+    };
+
+    let snake = [];
+    let direction = { x: 1, y: 0 };
+    let nextDirection = { x: 1, y: 0 };
+    let food = { x: 10, y: 10 };
+    let bonusFood = null;
+    let regularEatenCount = 0;
+    let score = 0;
+    let highScore = 0;
+    let speedMs = 135;
+    let gameLoopId = null;
+    let isRunning = false;
+    let isPaused = false;
+    let pausedRemainingBonusMs = 0;
+
+    function loadHighScore() {
+        try {
+            const saved = Number(localStorage.getItem(STORAGE_KEY) || "0");
+            highScore = Number.isFinite(saved) && saved > 0 ? saved : 0;
+        } catch (e) {
+            highScore = 0;
+        }
+        highScoreEl.innerText = highScore;
+    }
+
+    function saveHighScore() {
+        try {
+            localStorage.setItem(STORAGE_KEY, String(highScore));
+        } catch (e) {}
+    }
+
+    function isOccupiedBySnake(x, y) {
+        return snake.some((seg) => seg.x === x && seg.y === y);
+    }
+
+    function spawnFood() {
+        let candidate;
+        do {
+            candidate = {
+                x: Math.floor(Math.random() * GRID_COUNT),
+                y: Math.floor(Math.random() * GRID_COUNT)
+            };
+        } while (
+            isOccupiedBySnake(candidate.x, candidate.y) ||
+            (bonusFood && bonusFood.x === candidate.x && bonusFood.y === candidate.y)
+        );
+        food = candidate;
+    }
+
+    function spawnBonusFood() {
+        let candidate;
+        let attempts = 0;
+        do {
+            candidate = {
+                x: Math.floor(Math.random() * GRID_COUNT),
+                y: Math.floor(Math.random() * GRID_COUNT)
+            };
+            attempts += 1;
+        } while (
+            attempts < 200 &&
+            (isOccupiedBySnake(candidate.x, candidate.y) ||
+                (candidate.x === food.x && candidate.y === food.y))
+        );
+
+        if (attempts >= 200) return;
+
+        const now = performance.now();
+        bonusFood = {
+            x: candidate.x,
+            y: candidate.y,
+            createdAt: now,
+            expiresAt: now + BONUS_DURATION_MS,
+            duration: BONUS_DURATION_MS
+        };
+    }
+
+    function updateBonusFood(now) {
+        if (!bonusFood) return;
+        if (now >= bonusFood.expiresAt) {
+            bonusFood = null;
+        }
+    }
+
+    function addScore(points) {
+        score += points;
+        scoreEl.innerText = score;
+        if (score > highScore) {
+            highScore = score;
+            highScoreEl.innerText = highScore;
+            saveHighScore();
+        }
+    }
+
+    function resetState() {
+        snake = [
+            { x: 8, y: 10 },
+            { x: 7, y: 10 },
+            { x: 6, y: 10 }
+        ];
+        direction = { x: 1, y: 0 };
+        nextDirection = { x: 1, y: 0 };
+        bonusFood = null;
+        pausedRemainingBonusMs = 0;
+        regularEatenCount = 0;
+        score = 0;
+        speedMs = 135;
+        isPaused = false;
+        pauseBtn.innerText = "⏸️ Pauza";
+        scoreEl.innerText = score;
+        spawnFood();
+        draw(performance.now());
+    }
+
+    function stopLoop() {
+        if (gameLoopId) {
+            clearTimeout(gameLoopId);
+            gameLoopId = null;
+        }
+    }
+
+    function scheduleNextTick() {
+        stopLoop();
+        if (!isRunning || isPaused) return;
+        gameLoopId = setTimeout(tick, speedMs);
+    }
+
+    function startGame() {
+        ensureAudioContext();
+        resetState();
+        isRunning = true;
+        overlayEl.classList.add("hidden");
+        scheduleNextTick();
+    }
+
+    function gameOver() {
+        isRunning = false;
+        isPaused = false;
+        bonusFood = null;
+        stopLoop();
+        playSoundEffect("gameover");
+        overlayTitleEl.innerText = "💀 O‘yin tugadi!";
+        overlayTextEl.innerText = `Siz ${score} ball to‘pladingiz. Qayta urinib ko‘ring!`;
+        startBtn.innerText = "Qayta o‘ynash";
+        overlayEl.classList.remove("hidden");
+    }
+
+    function togglePause() {
+        if (!isRunning) return;
+        const now = performance.now();
+        isPaused = !isPaused;
+        if (isPaused) {
+            stopLoop();
+            if (bonusFood) {
+                pausedRemainingBonusMs = Math.max(0, bonusFood.expiresAt - now);
+            }
+            pauseBtn.innerText = "▶️ Davom";
+            overlayTitleEl.innerText = "⏸️ Pauza";
+            overlayTextEl.innerText = "Davom etish uchun tugmani bosing yoki Space/P ni kiriting.";
+            startBtn.innerText = "Davom etish";
+            overlayEl.classList.remove("hidden");
+        } else {
+            if (bonusFood && pausedRemainingBonusMs > 0) {
+                bonusFood.createdAt = now - (bonusFood.duration - pausedRemainingBonusMs);
+                bonusFood.expiresAt = now + pausedRemainingBonusMs;
+                pausedRemainingBonusMs = 0;
+            }
+            pauseBtn.innerText = "⏸️ Pauza";
+            overlayEl.classList.add("hidden");
+            scheduleNextTick();
+        }
+    }
+
+    function setDirection(x, y) {
+        if (!isRunning || isPaused) return;
+        if (x === -direction.x && y === -direction.y) return;
+        if (x === direction.x && y === direction.y) return;
+        nextDirection = { x, y };
+    }
+
+    function tick() {
+        const now = performance.now();
+        updateBonusFood(now);
+
+        direction = { ...nextDirection };
+        const head = {
+            x: snake[0].x + direction.x,
+            y: snake[0].y + direction.y
+        };
+
+        // Devorga urilishni tekshirish
+        if (head.x < 0 || head.x >= GRID_COUNT || head.y < 0 || head.y >= GRID_COUNT) {
+            gameOver();
+            return;
+        }
+
+        const willEatRegular = head.x === food.x && head.y === food.y;
+        const willEatBonus = Boolean(bonusFood && head.x === bonusFood.x && head.y === bonusFood.y);
+        const willGrow = willEatRegular || willEatBonus;
+        const bodyToCheck = willGrow ? snake : snake.slice(0, -1);
+
+        // O'z dumiga urilishni tekshirish
+        if (bodyToCheck.some((seg) => seg.x === head.x && seg.y === head.y)) {
+            gameOver();
+            return;
+        }
+
+        snake.unshift(head);
+
+        if (willEatBonus) {
+            bonusFood = null;
+            pausedRemainingBonusMs = 0;
+            addScore(BONUS_POINTS);
+            speedMs = Math.max(65, speedMs - 4);
+            playSoundEffect("bonus");
+        }
+
+        if (willEatRegular) {
+            regularEatenCount += 1;
+            addScore(1);
+            speedMs = Math.max(65, speedMs - 2);
+            if (!willEatBonus) {
+                playSoundEffect("eat");
+            }
+            spawnFood();
+
+            if (!bonusFood && regularEatenCount % BONUS_SPAWN_EVERY === 0) {
+                spawnBonusFood();
+            }
+        } else if (!willEatBonus) {
+            snake.pop();
+        }
+
+        draw(now);
+        scheduleNextTick();
+    }
+
+    function drawGrid() {
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.06)";
+        ctx.lineWidth = 1;
+        for (let i = 0; i <= GRID_COUNT; i++) {
+            const pos = i * TILE_SIZE;
+            ctx.beginPath();
+            ctx.moveTo(pos, 0);
+            ctx.lineTo(pos, canvas.height);
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(0, pos);
+            ctx.lineTo(canvas.width, pos);
+            ctx.stroke();
+        }
+    }
+
+    function drawBonusFood(now) {
+        if (!bonusFood) return;
+        const remaining = Math.max(0, bonusFood.expiresAt - now);
+        const ratio = Math.min(1, remaining / bonusFood.duration);
+        const cx = bonusFood.x * TILE_SIZE + TILE_SIZE / 2;
+        const cy = bonusFood.y * TILE_SIZE + TILE_SIZE / 2;
+        const pulse = 1 + Math.sin(now / 110) * 0.1;
+
+        ctx.save();
+        ctx.fillStyle = "#f59e0b";
+        ctx.beginPath();
+        ctx.arc(cx, cy, TILE_SIZE * 0.46 * pulse, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#fef08a";
+        ctx.font = "bold 10px sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("+3", cx, cy + 0.5);
+
+        // Qolgan vaqt chizig'i
+        const barWidth = TILE_SIZE - 4;
+        const barX = bonusFood.x * TILE_SIZE + 2;
+        const barY = bonusFood.y * TILE_SIZE + TILE_SIZE - 4;
+        ctx.fillStyle = "rgba(15, 23, 42, 0.75)";
+        ctx.fillRect(barX, barY, barWidth, 3);
+        ctx.fillStyle = ratio > 0.35 ? "#fde047" : "#ef4444";
+        ctx.fillRect(barX, barY, barWidth * ratio, 3);
+        ctx.restore();
+    }
+
+    function draw(now = performance.now()) {
+        ctx.fillStyle = "#090d16";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        drawGrid();
+
+        // Oddiy meva
+        ctx.fillStyle = "#ef4444";
+        ctx.beginPath();
+        ctx.arc(
+            food.x * TILE_SIZE + TILE_SIZE / 2,
+            food.y * TILE_SIZE + TILE_SIZE / 2,
+            TILE_SIZE * 0.42,
+            0,
+            Math.PI * 2
+        );
+        ctx.fill();
+
+        // Vaqtinchalik bonus meva (+3)
+        drawBonusFood(now);
+
+        // Ilon
+        snake.forEach((seg, index) => {
+            ctx.fillStyle = index === 0 ? "#34d399" : "#10b981";
+            ctx.beginPath();
+            ctx.roundRect(
+                seg.x * TILE_SIZE + 1.5,
+                seg.y * TILE_SIZE + 1.5,
+                TILE_SIZE - 3,
+                TILE_SIZE - 3,
+                5
+            );
+            ctx.fill();
+        });
+    }
+
+    document.addEventListener("keydown", (e) => {
+        const key = e.key.toLowerCase();
+        if (["arrowup", "arrowdown", "arrowleft", "arrowright", " "].includes(key)) {
+            e.preventDefault();
+        }
+
+        if (key === "arrowup" || key === "w") setDirection(0, -1);
+        else if (key === "arrowdown" || key === "s") setDirection(0, 1);
+        else if (key === "arrowleft" || key === "a") setDirection(-1, 0);
+        else if (key === "arrowright" || key === "d") setDirection(1, 0);
+        else if (key === " " || key === "p") {
+            if (!isRunning && overlayEl.classList.contains("hidden") === false) {
+                startGame();
+            } else {
+                togglePause();
+            }
+        }
+    });
+
+    let touchStartX = 0;
+    let touchStartY = 0;
+
+    canvas.addEventListener("touchstart", (e) => {
+        if (!e.touches.length) return;
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+    }, { passive: true });
+
+    canvas.addEventListener("touchend", (e) => {
+        if (!e.changedTouches.length) return;
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        const dy = e.changedTouches[0].clientY - touchStartY;
+        if (Math.max(Math.abs(dx), Math.abs(dy)) < 20) return;
+
+        if (Math.abs(dx) > Math.abs(dy)) {
+            setDirection(dx > 0 ? 1 : -1, 0);
+        } else {
+            setDirection(0, dy > 0 ? 1 : -1);
+        }
+    }, { passive: true });
+
+    startBtn.onclick = () => {
+        if (isPaused) {
+            togglePause();
+        } else {
+            startGame();
+        }
+    };
+
+    pauseBtn.onclick = togglePause;
+    restartBtn.onclick = startGame;
+
+    loadSoundPref();
+    loadHighScore();
+    resetState();
+</script>
+</body>
+</html>
