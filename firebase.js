@@ -22,6 +22,9 @@ const app = initializeApp(firebaseConfig);
  window.db = getFirestore(app);
 window.auth = getAuth(app);
   window.signInAnonymously = signInAnonymously;
+  signInAnonymously(window.auth)
+  .then(() => console.log("Foydalanuvchi kirdi"))
+  .catch((error) => console.error(error));
  
 
   console.log("Gramora Uz Firebase ulandi!");
