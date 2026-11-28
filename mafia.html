@@ -202,6 +202,35 @@
         joinButton.disabled = false;
       }, 1000);
     });
+  // Telegram profilini ko‘rsatish
+const tg = window.Telegram?.WebApp;
+if (tg) {
+  tg.ready();
+
+  const user = tg.initDataUnsafe?.user;
+
+  if (user) {
+    const profile = document.createElement("div");
+    profile.style.cssText =
+      "display:flex;align-items:center;gap:12px;margin:15px auto;padding:12px;background:#29364d;border-radius:14px;max-width:430px;";
+
+    const name = document.createElement("b");
+    name.textContent =
+      [user.first_name, user.last_name].filter(Boolean).join(" ");
+
+    if (user.photo_url) {
+      const photo = document.createElement("img");
+      photo.src = user.photo_url;
+      photo.alt = "Profil rasmi";
+      photo.style.cssText =
+        "width:48px;height:48px;border-radius:50%;object-fit:cover;";
+      profile.appendChild(photo);
+    }
+
+    profile.appendChild(name);
+    document.querySelector("main")?.prepend(profile);
+  }
+}
   </script>
 </body>
 </html>
