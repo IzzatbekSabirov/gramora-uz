@@ -14,7 +14,12 @@ const firebaseConfig = {
 
   const { getFirestore } = await import(
     "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js"
-  );
+  );const { getAuth, signInAnonymously } = await import(
+  "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js"
+);
+
+window.auth = getAuth(app);
+window.signInAnonymously = signInAnonymously;
 
   const app = initializeApp(firebaseConfig);
   window.db = getFirestore(app);
